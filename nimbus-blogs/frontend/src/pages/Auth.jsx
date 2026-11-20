@@ -1,10 +1,4 @@
-import React, {
-  useState,
-  useEffect,
-  useRef,
-  useCallback,
-  memo,
-} from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Navigate, useLocation, Link } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { Helmet } from 'react-helmet-async';
@@ -13,65 +7,6 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../services/api';
 import './Auth.css';
-
-/**
- * Google button in its own memoized component so typing in the form
- * doesn't re-render it. It reserves its height and fades in once
- * Google's iframe has loaded.
- */
-const GoogleButton = memo(function GoogleButton({ onSuccess, onError, text }) {
-  const slotRef = useRef(null);
-  const [ready, setReady] = useState(false);
-
-  // Always call the latest handlers without changing the props GoogleLogin sees
-  const handlers = useRef({ onSuccess, onError });
-  handlers.current = { onSuccess, onError };
-  const stableSuccess = useCallback((r) => handlers.current.onSuccess(r), []);
-  const stableError = useCallback(() => handlers.current.onError(), []);
-
-  // Fade in once Google's iframe has been inserted (first load only)
-  useEffect(() => {
-    const el = slotRef.current;
-    if (!el) return;
-    let revealTimer;
-
-    const observer = new MutationObserver(() => reveal());
-
-    function reveal() {
-      if (el.querySelector('iframe, div[role="button"]')) {
-        observer.disconnect();
-        revealTimer = setTimeout(() => setReady(true), 150);
-      }
-    }
-
-    observer.observe(el, { childList: true, subtree: true });
-    reveal();
-
-    // Never stay hidden if something goes wrong
-    const fallback = setTimeout(() => setReady(true), 3000);
-
-    return () => {
-      observer.disconnect();
-      clearTimeout(fallback);
-      clearTimeout(revealTimer);
-    };
-  }, []);
-
-  return (
-    <div className="google-btn-slot" ref={slotRef}>
-      <div className={`google-btn-inner ${ready ? 'is-ready' : ''}`}>
-        <GoogleLogin
-          onSuccess={stableSuccess}
-          onError={stableError}
-          useOneTap={false}
-          theme="filled_blue"
-          size="large"
-          text={text}
-        />
-      </div>
-    </div>
-  );
-});
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(false);
@@ -134,8 +69,7 @@ const Auth = () => {
       }
     } catch (err) {
       console.error('Auth error:', err);
-      const errorMessage =
-        err.response?.data?.message || err.message || 'An error occurred';
+      const errorMessage = err.response?.data?.message || err.message || 'An error occurred';
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -147,7 +81,7 @@ const Auth = () => {
       console.log('Google credential received');
       const { data } = await authAPI.googleAuth(credentialResponse.credential);
       console.log('Google auth response:', data);
-
+      
       if (data && data.token) {
         login(data, data.token);
         navigate('/');
@@ -190,9 +124,12 @@ const Auth = () => {
             </div>
 
             <div className="auth-google">
-              <GoogleButton
+              <GoogleLogin
                 onSuccess={handleGoogleSuccess}
                 onError={() => setError('Google login failed')}
+                useOneTap={false}
+                theme="filled_blue"
+                size="large"
                 text={isLogin ? 'signin_with' : 'signup_with'}
               />
             </div>
@@ -275,7 +212,7 @@ const Auth = () => {
                 </div>
               </div>
 
-              {/* Forgot Password Link - Only shows on Sign In page */}
+              {/* ✅ Forgot Password Link - Only shows on Sign In page */}
               {isLogin && (
                 <div className="forgot-password-wrapper">
                   <Link to="/contact" className="forgot-password-link">
