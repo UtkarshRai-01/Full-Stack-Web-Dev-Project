@@ -188,6 +188,7 @@ The exact mount prefixes, endpoint paths, HTTP methods, request schemas, respons
 ## Administrative utilities
 
 The `utils/` directory contains:
+
 - `createAdmin.js`
 - `deleteAdmin.js`
 
