@@ -33,7 +33,7 @@ const userSchema = new mongoose.Schema(
     },
     avatar: {
       type: String,
-      default: '', // Empty string by default
+      default: '',
     },
     bio: {
       type: String,
@@ -66,15 +66,16 @@ userSchema.virtual('avatarUrl').get(function() {
   if (this.avatar && this.avatar.trim() !== '') {
     return this.avatar;
   }
+
   // Return SVG default avatar as data URI
-  return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Ccircle fill='%236366f1' cx='64' cy='64' r='64'/%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M64 14.5c-12.7 0-23 10.3-23 23s10.3 23 23 23 23-10.3 23-23-10.3-23-23-23zm0 38c-8.3 0-15-6.7-15-15s6.7-15 15-15 15 6.7 15 15-6.7 15-15 15z'/%3E%3Cpath d='M91.5 93.5c0-15.2-12.3-27.5-27.5-27.5s-27.5 12.3-27.5 27.5v13.5h55v-13.5z'/%3E%3C/g%3E%3C/svg%3E`;
+  return `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E<circle fill='%236366f1' cx='64' cy='64' r='64'/%3E%3Cg fill='%23ffffff'%3E%3Cpath d='M64 14.5c-12.7 0-23 10.3-23 23s10.3 23 23 23 23-10.3 23-23-10.3-23-23-23zm0 38c-8.3 0-15-6.7-15-15s6.7-15 15-15 15 6.7 15 15-6.7 15-15 15z'/%3E%3Cpath d='M91.5 93.5c0-15.2-12.3-27.5-27.5-27.5s-27.5 12.3-27.5 27.5v13.5h55v-13.5z'/%3E%3C/g%3E%3C/svg%3E`;
 });
 
 // Ensure virtuals are included in JSON
 userSchema.set('toJSON', {
   virtuals: true,
   transform: function(doc, ret) {
-    ret.avatar = ret.avatarUrl; // Override avatar with avatarUrl
+    ret.avatar = ret.avatarUrl;
     delete ret.avatarUrl;
     return ret;
   }
@@ -83,10 +84,11 @@ userSchema.set('toJSON', {
 userSchema.set('toObject', { virtuals: true });
 
 // Hash password before saving
-userSchema.pre('save', async function (next) {
+userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
-    next();
+    return;
   }
+
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
