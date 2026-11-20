@@ -15,7 +15,7 @@ import { authAPI } from '../services/api';
 import './Auth.css';
 
 // Fixed width in px (Google accepts roughly 200-400). Change to taste.
-const GOOGLE_BTN_WIDTH = 280;
+const GOOGLE_BTN_WIDTH = 200;
 
 /**
  * Google button in its own memoized component so typing in the form
