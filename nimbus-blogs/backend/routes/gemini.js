@@ -88,7 +88,7 @@ router.post('/chat', async (req, res) => {
 
     // Generate Gemini response
     const response = await ai.models.generateContent({
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.8-flash',
       contents: fullPrompt,
     });
 
