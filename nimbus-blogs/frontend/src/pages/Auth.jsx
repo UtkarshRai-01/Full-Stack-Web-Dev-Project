@@ -2,7 +2,6 @@ import React, {
   useState,
   useEffect,
   useRef,
-  useLayoutEffect,
   useCallback,
   memo,
 } from 'react';
@@ -15,16 +14,13 @@ import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../services/api';
 import './Auth.css';
 
-const GOOGLE_BTN_MAX_WIDTH = 360;
-
 /**
- * Google button in its own memoized component so it is NOT affected by
- * form typing or the Sign In / Sign Up toggle. It measures its slot once
- * and passes a fixed pixel width to Google, so the iframe never resizes.
+ * Google button in its own memoized component so typing in the form
+ * doesn't re-render it. It reserves its height and fades in once
+ * Google's iframe has loaded.
  */
-const GoogleButton = memo(function GoogleButton({ onSuccess, onError }) {
+const GoogleButton = memo(function GoogleButton({ onSuccess, onError, text }) {
   const slotRef = useRef(null);
-  const [width, setWidth] = useState(0);
   const [ready, setReady] = useState(false);
 
   // Always call the latest handlers without changing the props GoogleLogin sees
@@ -33,19 +29,10 @@ const GoogleButton = memo(function GoogleButton({ onSuccess, onError }) {
   const stableSuccess = useCallback((r) => handlers.current.onSuccess(r), []);
   const stableError = useCallback(() => handlers.current.onError(), []);
 
-  // Measure once, before paint, so the iframe renders at its final width
-  useLayoutEffect(() => {
-    if (slotRef.current) {
-      setWidth(
-        Math.min(GOOGLE_BTN_MAX_WIDTH, Math.floor(slotRef.current.clientWidth))
-      );
-    }
-  }, []);
-
-  // Reveal the button once Google's iframe has actually been inserted
+  // Fade in once Google's iframe has been inserted (first load only)
   useEffect(() => {
-    if (!width || !slotRef.current) return;
     const el = slotRef.current;
+    if (!el) return;
     let revealTimer;
 
     const observer = new MutationObserver(() => reveal());
@@ -68,24 +55,19 @@ const GoogleButton = memo(function GoogleButton({ onSuccess, onError }) {
       clearTimeout(fallback);
       clearTimeout(revealTimer);
     };
-  }, [width]);
+  }, []);
 
   return (
     <div className="google-btn-slot" ref={slotRef}>
-      {!ready && <div className="google-btn-skeleton" aria-hidden="true" />}
       <div className={`google-btn-inner ${ready ? 'is-ready' : ''}`}>
-        {width > 0 && (
-          <GoogleLogin
-            onSuccess={stableSuccess}
-            onError={stableError}
-            useOneTap={false}
-            theme="filled_blue"
-            size="large"
-            text="continue_with" // same label for Sign In and Sign Up
-            shape="rectangular"
-            width={width} // number in px, never "100%"
-          />
-        )}
+        <GoogleLogin
+          onSuccess={stableSuccess}
+          onError={stableError}
+          useOneTap={false}
+          theme="filled_blue"
+          size="large"
+          text={text}
+        />
       </div>
     </div>
   );
@@ -211,6 +193,7 @@ const Auth = () => {
               <GoogleButton
                 onSuccess={handleGoogleSuccess}
                 onError={() => setError('Google login failed')}
+                text={isLogin ? 'signin_with' : 'signup_with'}
               />
             </div>
 

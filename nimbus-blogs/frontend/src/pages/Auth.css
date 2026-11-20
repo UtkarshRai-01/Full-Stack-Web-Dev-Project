@@ -41,7 +41,7 @@
   font-size: 15px;
 }
 
-/* ===== Google button: reserved space, no layout shift ===== */
+/* ===== Google button: reserved height, no layout shift ===== */
 .auth-google {
   display: flex;
   justify-content: center;
@@ -50,27 +50,14 @@
 }
 
 .google-btn-slot {
-  position: relative;
-  width: 100%;
-  max-width: 360px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
   height: 40px;
-  overflow: hidden;
-  border-radius: 4px;
-}
-
-.google-btn-skeleton {
-  position: absolute;
-  inset: 0;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #3b7de8 25%, #5b96f0 50%, #3b7de8 75%);
-  background-size: 200% 100%;
-  animation: g-shimmer 1.2s infinite;
-  opacity: 0.55;
+  max-width: 100%;
 }
 
 .google-btn-inner {
-  position: absolute;
-  inset: 0;
   display: flex;
   justify-content: center;
   opacity: 0;
@@ -79,10 +66,6 @@
 
 .google-btn-inner.is-ready {
   opacity: 1;
-}
-
-@keyframes g-shimmer {
-  to { background-position: -200% 0; }
 }
 
 .divider {
