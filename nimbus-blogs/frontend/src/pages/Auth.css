@@ -41,10 +41,37 @@
   font-size: 15px;
 }
 
+/* ===== Google button: reserved height, no layout shift ===== */
 .auth-google {
   display: flex;
   justify-content: center;
   margin-bottom: 20px;
+  height: 44px; /* fixed, not min-height, so the iframe can't push content down */
+}
+
+.google-btn-slot {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: 44px;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.google-btn-slot iframe {
+  display: block; /* removes the small inline gap under iframes */
+}
+
+.google-btn-inner {
+  display: flex;
+  justify-content: center;
+  height: 44px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.google-btn-inner.is-ready {
+  opacity: 1;
 }
 
 .divider {
@@ -212,7 +239,7 @@
     max-width: 480px;
     padding: 28px 36px;
   }
-  
+
   .auth-header h1 {
     font-size: 26px;
   }
@@ -227,7 +254,7 @@
     max-width: 90%;
     padding: 24px 24px;
   }
-  
+
   .auth-header h1 {
     font-size: 24px;
   }
