@@ -129,12 +129,7 @@ The actual schema fields, indexes, references, and validation rules are defined 
 
 ### MongoDB Atlas network access
 
-The production backend runs on Render. The Atlas project IP access list was restricted to the Render outbound ranges displayed for the service:
-
-```text
-74.220.48.0/24
-74.220.56.0/24
-```
+The production backend runs on Render. The Atlas project IP access list was restricted to the Render outbound ranges displayed for the service.
 
 The broad `0.0.0.0/0` rule was removed after the live application was tested successfully with these ranges.
 
