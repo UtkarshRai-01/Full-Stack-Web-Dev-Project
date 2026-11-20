@@ -1,4 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useRef,
+  useLayoutEffect,
+  useCallback,
+  memo,
+} from 'react';
 import { useNavigate, Navigate, useLocation, Link } from 'react-router-dom';
 import { GoogleLogin } from '@react-oauth/google';
 import { Helmet } from 'react-helmet-async';
@@ -7,6 +14,82 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import { authAPI } from '../services/api';
 import './Auth.css';
+
+const GOOGLE_BTN_MAX_WIDTH = 360;
+
+/**
+ * Google button in its own memoized component so it is NOT affected by
+ * form typing or the Sign In / Sign Up toggle. It measures its slot once
+ * and passes a fixed pixel width to Google, so the iframe never resizes.
+ */
+const GoogleButton = memo(function GoogleButton({ onSuccess, onError }) {
+  const slotRef = useRef(null);
+  const [width, setWidth] = useState(0);
+  const [ready, setReady] = useState(false);
+
+  // Always call the latest handlers without changing the props GoogleLogin sees
+  const handlers = useRef({ onSuccess, onError });
+  handlers.current = { onSuccess, onError };
+  const stableSuccess = useCallback((r) => handlers.current.onSuccess(r), []);
+  const stableError = useCallback(() => handlers.current.onError(), []);
+
+  // Measure once, before paint, so the iframe renders at its final width
+  useLayoutEffect(() => {
+    if (slotRef.current) {
+      setWidth(
+        Math.min(GOOGLE_BTN_MAX_WIDTH, Math.floor(slotRef.current.clientWidth))
+      );
+    }
+  }, []);
+
+  // Reveal the button once Google's iframe has actually been inserted
+  useEffect(() => {
+    if (!width || !slotRef.current) return;
+    const el = slotRef.current;
+    let revealTimer;
+
+    const observer = new MutationObserver(() => reveal());
+
+    function reveal() {
+      if (el.querySelector('iframe, div[role="button"]')) {
+        observer.disconnect();
+        revealTimer = setTimeout(() => setReady(true), 150);
+      }
+    }
+
+    observer.observe(el, { childList: true, subtree: true });
+    reveal();
+
+    // Never stay hidden if something goes wrong
+    const fallback = setTimeout(() => setReady(true), 3000);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(fallback);
+      clearTimeout(revealTimer);
+    };
+  }, [width]);
+
+  return (
+    <div className="google-btn-slot" ref={slotRef}>
+      {!ready && <div className="google-btn-skeleton" aria-hidden="true" />}
+      <div className={`google-btn-inner ${ready ? 'is-ready' : ''}`}>
+        {width > 0 && (
+          <GoogleLogin
+            onSuccess={stableSuccess}
+            onError={stableError}
+            useOneTap={false}
+            theme="filled_blue"
+            size="large"
+            text="continue_with" // same label for Sign In and Sign Up
+            shape="rectangular"
+            width={width} // number in px, never "100%"
+          />
+        )}
+      </div>
+    </div>
+  );
+});
 
 const Auth = () => {
   const [isLogin, setIsLogin] = useState(false);
@@ -69,7 +152,8 @@ const Auth = () => {
       }
     } catch (err) {
       console.error('Auth error:', err);
-      const errorMessage = err.response?.data?.message || err.message || 'An error occurred';
+      const errorMessage =
+        err.response?.data?.message || err.message || 'An error occurred';
       setError(errorMessage);
     } finally {
       setLoading(false);
@@ -81,7 +165,7 @@ const Auth = () => {
       console.log('Google credential received');
       const { data } = await authAPI.googleAuth(credentialResponse.credential);
       console.log('Google auth response:', data);
-      
+
       if (data && data.token) {
         login(data, data.token);
         navigate('/');
@@ -124,13 +208,9 @@ const Auth = () => {
             </div>
 
             <div className="auth-google">
-              <GoogleLogin
+              <GoogleButton
                 onSuccess={handleGoogleSuccess}
                 onError={() => setError('Google login failed')}
-                useOneTap={false}
-                theme="filled_blue"
-                size="large"
-                text={isLogin ? 'signin_with' : 'signup_with'}
               />
             </div>
 
@@ -212,7 +292,7 @@ const Auth = () => {
                 </div>
               </div>
 
-              {/* ✅ Forgot Password Link - Only shows on Sign In page */}
+              {/* Forgot Password Link - Only shows on Sign In page */}
               {isLogin && (
                 <div className="forgot-password-wrapper">
                   <Link to="/contact" className="forgot-password-link">
