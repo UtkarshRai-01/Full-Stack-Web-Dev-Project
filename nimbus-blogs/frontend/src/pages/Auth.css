@@ -41,36 +41,86 @@
   font-size: 15px;
 }
 
-/* ===== Google button: reserved height, no layout shift ===== */
+/* ===== Google button: placeholder + real button cross-fade ===== */
 .auth-google {
   display: flex;
   justify-content: center;
   margin-bottom: 20px;
-  height: 44px; /* fixed, not min-height, so the iframe can't push content down */
+  height: 44px; /* fixed so nothing below ever shifts */
 }
 
 .google-btn-slot {
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  position: relative;
   height: 44px;
   max-width: 100%;
   overflow: hidden;
+}
+
+/* Fake button that looks like Google's filled_blue button */
+.google-btn-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  background: #4285f4;
+  border-radius: 4px;
+  color: #ffffff;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  user-select: none;
+}
+
+.google-btn-placeholder-icon {
+  width: 38px;
+  height: 38px;
+  margin-left: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  border-radius: 3px;
+  color: #4285f4;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.google-btn-placeholder-text {
+  flex: 1;
+  text-align: center;
+  padding-right: 8px;
+}
+
+/* Real Google button, hidden until its iframe has loaded */
+.google-btn-inner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
 
 .google-btn-slot iframe {
   display: block; /* removes the small inline gap under iframes */
 }
 
-.google-btn-inner {
-  display: flex;
-  justify-content: center;
-  height: 44px;
+/* When ready: fade the placeholder out and the real button in */
+.google-btn-slot.is-ready .google-btn-placeholder {
   opacity: 0;
-  transition: opacity 0.2s ease;
 }
 
-.google-btn-inner.is-ready {
+.google-btn-slot.is-ready .google-btn-inner {
   opacity: 1;
 }
 
