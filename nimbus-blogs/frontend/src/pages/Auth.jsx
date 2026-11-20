@@ -130,7 +130,7 @@ const Auth = () => {
                 useOneTap={false}
                 theme="filled_blue"
                 size="large"
-                text={isLogin ? 'signin_with' : 'signup_with'}
+                text="continue_with"
               />
             </div>
 
