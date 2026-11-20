@@ -1,0 +1,12 @@
+.explore-page {
+  min-height: 100vh;
+  background: transparent;
+  padding-top: 100px; /* padding for fixed navbar */
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .explore-page {
+    padding-top: 70px;
+  }
+}

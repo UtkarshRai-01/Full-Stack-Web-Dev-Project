@@ -1,0 +1,321 @@
+.create-post-page {
+  padding: 100px 0 48px 0;
+  min-height: calc(100vh - 73px);
+}
+
+
+.create-post-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+
+.create-post-header h1 {
+  font-size: 42px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+
+.create-post-header p {
+  font-size: 18px;
+  color: var(--color-text-secondary);
+}
+
+
+/* ✅ Create post form with glowing border */
+.create-post-form {
+  max-width: 900px;
+  margin: 0 auto;
+  background-color: var(--color-bg);
+  border: 2px solid rgba(14, 165, 233, 0.2); /* ✅ Glowing blue border */
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  box-shadow: 0 0 20px 2px rgba(14, 165, 233, 0.3); /* ✅ Glow effect */
+  transition: all 0.3s ease;
+}
+
+.create-post-form:hover {
+  border-color: rgba(14, 165, 233, 0.4);
+  box-shadow: 0 0 30px 4px rgba(14, 165, 233, 0.5); /* ✅ Stronger glow on hover */
+}
+
+
+.create-post-form .form-group {
+  margin-bottom: 28px;
+}
+
+
+.create-post-form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+
+.create-post-form input,
+.create-post-form textarea {
+  width: 100%;
+}
+
+
+.image-preview {
+  margin-top: 16px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+
+.image-preview img {
+  width: 100%;
+  height: auto;
+  max-height: 400px;
+  object-fit: cover;
+}
+
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+
+.form-error {
+  background-color: rgba(255, 59, 48, 0.1);
+  color: var(--color-error);
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  text-align: center;
+}
+
+
+.form-actions {
+  display: flex;
+  gap: 16px;
+  justify-content: flex-end;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--color-border);
+}
+
+
+.form-actions button {
+  padding: 12px 32px;
+}
+
+
+/* Category Autocomplete */
+.category-autocomplete {
+  position: relative;
+}
+
+
+.input-hint {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: calc(100% - 22px);
+  left: 0;
+  right: 0;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  max-height: 280px;
+  overflow-y: auto;
+  z-index: 1000;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  animation: slideDown 0.2s ease;
+}
+
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+.autocomplete-item {
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 15px;
+  color: var(--color-text);
+}
+
+
+.autocomplete-item:last-child {
+  border-bottom: none;
+}
+
+
+.autocomplete-item:hover {
+  background: rgba(0, 113, 227, 0.1);
+  color: var(--color-accent);
+}
+
+
+.autocomplete-dropdown::-webkit-scrollbar {
+  width: 8px;
+}
+
+
+.autocomplete-dropdown::-webkit-scrollbar-track {
+  background: var(--color-bg);
+  border-radius: 4px;
+}
+
+
+.autocomplete-dropdown::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 4px;
+}
+
+
+.autocomplete-dropdown::-webkit-scrollbar-thumb:hover {
+  background: var(--color-accent-2);
+}
+
+
+/* Rich Text Editor */
+.ql-toolbar.ql-snow {
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  padding: 12px;
+}
+
+
+.ql-container.ql-snow {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-top: none;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  min-height: 400px;
+  font-size: 16px;
+  color: var(--color-text);
+}
+
+
+.ql-toolbar .ql-stroke {
+  stroke: var(--color-text) !important;
+}
+
+
+.ql-toolbar .ql-fill {
+  fill: var(--color-text) !important;
+}
+
+
+.ql-toolbar .ql-picker-label {
+  color: var(--color-text) !important;
+}
+
+
+.ql-toolbar button:hover .ql-stroke,
+.ql-toolbar button:focus .ql-stroke {
+  stroke: var(--color-accent) !important;
+}
+
+
+.ql-toolbar button:hover .ql-fill,
+.ql-toolbar button:focus .ql-fill {
+  fill: var(--color-accent) !important;
+}
+
+
+.ql-toolbar button.ql-active {
+  background-color: rgba(0, 113, 227, 0.1);
+}
+
+
+.ql-toolbar button.ql-active .ql-stroke {
+  stroke: var(--color-accent) !important;
+}
+
+
+.ql-toolbar button.ql-active .ql-fill {
+  fill: var(--color-accent) !important;
+}
+
+
+.ql-toolbar .ql-picker-options {
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+
+.ql-toolbar .ql-picker-item {
+  color: var(--color-text);
+}
+
+
+.ql-toolbar .ql-picker-item:hover {
+  background-color: rgba(0, 113, 227, 0.1);
+  color: var(--color-accent);
+}
+
+
+.ql-editor {
+  color: var(--color-text);
+}
+
+
+.ql-editor.ql-blank::before {
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+
+/* Responsive */
+@media (max-width: 768px) {
+  .create-post-page {
+    padding: 100px 16px 48px 16px;
+  }
+
+
+  .create-post-form {
+    padding: 24px;
+  }
+  
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+  
+  .form-actions button {
+    width: 100%;
+  }
+
+
+  .autocomplete-dropdown {
+    max-height: 200px;
+  }
+  
+  .autocomplete-item {
+    padding: 10px 14px;
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,64 @@
+.share-buttons {
+  margin: 32px 0;
+  padding: 24px;
+  background-color: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
+}
+
+.share-buttons h4 {
+  margin-bottom: 16px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.share-buttons-grid {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Style for individual share icon buttons */
+.share-icon-button,
+.share-buttons-grid button {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-icon-button:hover,
+.share-buttons-grid button:hover {
+  transform: translateY(-4px);
+  opacity: 0.9;
+}
+
+.share-icon-button:focus,
+.share-buttons-grid button:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.share-icon-button:active,
+.share-buttons-grid button:active {
+  transform: translateY(-2px);
+}
+
+@media (max-width: 480px) {
+  .share-buttons {
+    padding: 20px;
+  }
+
+  .share-buttons-grid {
+    justify-content: center;
+  }
+
+  .share-buttons h4 {
+    text-align: center;
+  }
+}

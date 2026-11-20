@@ -1,0 +1,78 @@
+.about-section {
+  background-color: var(--color-bg-secondary);
+}
+
+
+.about-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+}
+
+
+.about-text h3 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  margin-top: 32px;
+  color: var(--color-text);
+}
+
+
+.about-text h3:first-child {
+  margin-top: 0;
+}
+
+
+.about-text p {
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--color-text-secondary);
+  margin-bottom: 24px;
+}
+
+
+/* ✅ About section image with glowing border */
+.about-image {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 2px solid rgba(14, 165, 233, 0.2); /* ✅ Glowing blue border */
+  box-shadow: 0 0 30px 4px rgba(14, 165, 233, 0.4); /* ✅ Strong glow effect */
+  transition: all 0.3s ease;
+}
+
+.about-image:hover {
+  border-color: rgba(14, 165, 233, 0.4);
+  box-shadow: 0 0 40px 6px rgba(14, 165, 233, 0.6); /* ✅ Stronger glow on hover */
+  transform: scale(1.02);
+}
+
+
+.about-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+
+.about-image:hover img {
+  transform: scale(1.05);
+}
+
+
+@media (max-width: 768px) {
+  .about-content {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  
+  .about-text h3 {
+    font-size: 24px;
+  }
+  
+  .about-text p {
+    font-size: 16px;
+  }
+}

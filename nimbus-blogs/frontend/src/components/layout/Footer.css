@@ -1,0 +1,227 @@
+.footer {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  padding: 32px 0 16px;
+  margin-top: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+/* Better off-white shade for light mode footer */
+[data-theme='light'] .footer {
+  background: #fafbfc;
+  border-top: 2px solid #e1e4e8;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.03);
+}
+
+.footer .container {
+  max-width: 100%;
+  padding: 0 40px;
+}
+
+.footer-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 24px;
+}
+
+.footer-section h4 {
+  margin-bottom: 10px;
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.footer-logo {
+  font-size: 32px !important;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: baseline;
+  gap: 0;
+}
+
+/* Fixed: Nimbus text with BOLD weight (800) */
+.footer .footer-logo .logo-nimbus {
+  display: inline-block;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  -webkit-text-fill-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+/* Force dark text in light mode with BOLD weight */
+[data-theme='light'] .footer .footer-logo .logo-nimbus {
+  color: #1d1d1f !important;
+  font-weight: 800 !important;
+  -webkit-text-fill-color: #1d1d1f !important;
+}
+
+/* EXACT SAME NAVBAR ANIMATION - Continuous Wave Effect */
+.logo-blogs {
+  display: inline-block;
+  background: linear-gradient(90deg, 
+    #0ea5e9 0%, 
+    #06b6d4 10%,
+    #0284c7 20%,
+    #0369a1 30%,
+    #0284c7 40%,
+    #06b6d4 50%,
+    #00d4ff 60%,
+    #06b6d4 70%,
+    #0284c7 80%,
+    #0ea5e9 90%,
+    #0ea5e9 100%
+  );
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 700;
+  animation: continuousWaveFlow 3s linear infinite;
+}
+
+/* Continuous Wave Animation - matches navbar exactly */
+@keyframes continuousWaveFlow {
+  0% {
+    background-position: 200% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.footer-description {
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.social-links {
+  display: flex;
+  gap: 12px;
+}
+
+.social-links a {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 113, 227, 0.1);
+  border: 1px solid rgba(0, 113, 227, 0.3);
+  border-radius: 50%;
+  color: var(--color-accent);
+  font-size: 16px;
+  transition: var(--transition);
+}
+
+.social-links a:hover {
+  background-color: var(--color-accent);
+  color: white;
+  transform: translateY(-3px);
+}
+
+.footer-section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-section ul li {
+  margin-bottom: 8px;
+}
+
+.footer-section ul li a {
+  color: var(--color-text-secondary);
+  transition: var(--transition);
+  font-size: 14px;
+}
+
+.footer-section ul li a:hover {
+  color: var(--color-accent);
+  padding-left: 8px;
+}
+
+.footer-section p {
+  font-size: 14px;
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.newsletter-form input {
+  flex: 1;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.newsletter-form input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+.newsletter-form button {
+  padding: 10px 18px;
+  font-size: 14px;
+}
+
+.footer-bottom {
+  text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.footer-bottom p {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+/* Admin page footer adjustment */
+body:has(.admin-dashboard) .footer {
+  margin-left: 280px;
+  width: calc(100% - 280px);
+}
+
+@media (max-width: 1024px) {
+  .footer .container {
+    padding: 0 30px;
+  }
+
+  body:has(.admin-dashboard) .footer {
+    margin-left: 240px;
+    width: calc(100% - 240px);
+  }
+}
+
+@media (max-width: 768px) {
+  .footer .container {
+    padding: 0 24px;
+  }
+  
+  .footer-content {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .footer-logo {
+    font-size: 26px !important;
+  }
+  
+  .newsletter-form {
+    flex-direction: column;
+  }
+
+  body:has(.admin-dashboard) .footer {
+    margin-left: 0;
+    width: 100%;
+  }
+}

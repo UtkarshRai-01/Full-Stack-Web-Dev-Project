@@ -1,0 +1,234 @@
+.auth-page {
+  min-height: calc(100vh - 73px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 100px 0 40px 0;
+  background: linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-secondary) 100%);
+}
+
+/* ✅ Auth container with glowing border */
+.auth-container {
+  max-width: 640px;
+  width: 100%;
+  background-color: var(--color-bg);
+  border: 2px solid rgba(14, 165, 233, 0.2); /* ✅ Glowing blue border */
+  border-radius: var(--radius-xl);
+  padding: 32px 58px;
+  box-shadow: 0 0 20px 2px rgba(14, 165, 233, 0.3); /* ✅ Glow effect */
+  transition: all 0.3s ease;
+}
+
+.auth-container:hover {
+  border-color: rgba(14, 165, 233, 0.4);
+  box-shadow: 0 0 30px 4px rgba(14, 165, 233, 0.5); /* ✅ Stronger glow on hover */
+}
+
+.auth-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.auth-header h1 {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--color-text);
+}
+
+.auth-header p {
+  color: var(--color-text-secondary);
+  font-size: 15px;
+}
+
+.auth-google {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.divider {
+  position: relative;
+  text-align: center;
+  margin: 24px 0;
+}
+
+.divider::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--color-border);
+}
+
+.divider span {
+  position: relative;
+  background-color: var(--color-bg);
+  padding: 0 16px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.auth-form .form-group {
+  margin-bottom: 18px;
+}
+
+.auth-form button[type="submit"] {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.auth-error {
+  background-color: rgba(255, 59, 48, 0.1);
+  color: var(--color-error);
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-switch {
+  text-align: center;
+  margin-top: 20px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.auth-switch p {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.auth-switch button {
+  background: none;
+  border: none;
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+}
+
+.auth-switch button:hover {
+  text-decoration: underline;
+}
+
+/* Password Input Wrapper - Fixed for overlapping toggle buttons */
+.password-input-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.password-input-wrapper input {
+  width: 100%;
+  padding-right: 50px !important;
+}
+
+/* Hide browser's default password reveal/toggle buttons */
+.password-input-wrapper input::-ms-reveal,
+.password-input-wrapper input::-ms-clear {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.password-input-wrapper input::-webkit-credentials-auto-fill-button,
+.password-input-wrapper input::-webkit-contacts-auto-fill-button {
+  visibility: hidden !important;
+  display: none !important;
+  pointer-events: none !important;
+  position: absolute !important;
+  right: 0 !important;
+}
+
+/* Custom password toggle button */
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  font-size: 18px;
+  z-index: 10;
+  line-height: 1;
+}
+
+.password-toggle-btn:hover {
+  color: var(--color-accent);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.password-toggle-btn:focus {
+  outline: none;
+}
+
+.password-toggle-btn:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.password-toggle-btn svg {
+  pointer-events: none;
+  display: block;
+}
+
+/* ✅ NEW: Forgot Password Link Styling */
+.forgot-password-wrapper {
+  text-align: right;
+  margin-top: -6px;
+  margin-bottom: 12px;
+}
+
+.forgot-password-link {
+  color: var(--color-accent);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  display: inline-block;
+}
+
+.forgot-password-link:hover {
+  color: var(--color-primary-hover);
+  text-decoration: underline;
+  transform: translateX(2px);
+}
+
+@media (max-width: 768px) {
+  .auth-page {
+    padding: 90px 0 40px 0;
+  }
+
+  .auth-container {
+    max-width: 480px;
+    padding: 28px 36px;
+  }
+  
+  .auth-header h1 {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 540px) {
+  .auth-page {
+    padding: 80px 0 30px 0;
+  }
+
+  .auth-container {
+    max-width: 90%;
+    padding: 24px 24px;
+  }
+  
+  .auth-header h1 {
+    font-size: 24px;
+  }
+}
