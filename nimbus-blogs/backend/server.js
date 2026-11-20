@@ -1,3 +1,4 @@
+
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
@@ -19,7 +20,10 @@ dotenv.config();
 
 const app = express();
 
-// ✅ Check if we're in development mode
+// Trust Render's reverse proxy
+app.set('trust proxy', 1);
+
+// Check if we're in development mode
 const isDevelopment = process.env.NODE_ENV !== 'production';
 
 // CORS
@@ -44,84 +48,90 @@ app.use(
   })
 );
 
-// ✅ SMART RATE LIMITING: Unlimited in development, secure in production
+// SMART RATE LIMITING
+// Unlimited in development, secure in production
 
-// 1. Authentication rate limiter (prevent brute force)
+// 1. Authentication rate limiter
 const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDevelopment ? 10000 : 5, // DEV: 10000, PROD: 5
+  windowMs: 15 * 60 * 1000,
+  max: isDevelopment ? 10000 : 5,
   skipSuccessfulRequests: true,
   message: {
     error: 'Too many authentication attempts. Please try again after 15 minutes.',
-    retryAfter: 15
+    retryAfter: 15,
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: () => isDevelopment, // ✅ Skip in development
+  skip: () => isDevelopment,
 });
 
 // 2. Write operations limiter
 const writeLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDevelopment ? 10000 : 100, // DEV: 10000, PROD: 100
+  windowMs: 15 * 60 * 1000,
+  max: isDevelopment ? 10000 : 100,
   message: {
     error: 'Too many write requests. Please slow down.',
-    retryAfter: 15
+    retryAfter: 15,
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => isDevelopment || req.method === 'GET', // ✅ Skip in development
+  skip: (req) => isDevelopment || req.method === 'GET',
 });
 
 // 3. General API limiter
 const generalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: isDevelopment ? 100000 : 1000, // DEV: 100k, PROD: 1000
+  windowMs: 15 * 60 * 1000,
+  max: isDevelopment ? 100000 : 1000,
   message: {
     error: 'Too many requests. Please try again later.',
-    retryAfter: 15
+    retryAfter: 15,
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req) => isDevelopment || req.path === '/api/health', // ✅ Skip in development
+  skip: (req) => isDevelopment || req.path === '/api/health',
 });
 
-// 4. Contact form limiter (anti-spam)
+// 4. Contact form limiter
 const contactLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: isDevelopment ? 1000 : 3, // DEV: 1000, PROD: 3
+  windowMs: 60 * 60 * 1000,
+  max: isDevelopment ? 1000 : 3,
   message: {
     error: 'Too many contact form submissions. Please try again after 1 hour.',
-    retryAfter: 60
+    retryAfter: 60,
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: () => isDevelopment, // ✅ Skip in development
+  skip: () => isDevelopment,
 });
 
 // Body parser
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// ✅ Database connection check middleware
+// Database connection check middleware
 const checkDBConnection = (req, res, next) => {
   if (mongoose.connection.readyState !== 1) {
-    console.error('❌ Database not connected. State:', mongoose.connection.readyState);
-    return res.status(503).json({ 
+    console.error(
+      '❌ Database not connected. State:',
+      mongoose.connection.readyState
+    );
+
+    return res.status(503).json({
       error: 'Database connection unavailable. Please try again.',
-      retryAfter: 5 
+      retryAfter: 5,
     });
   }
+
   next();
 };
 
 // Apply DB check to all API routes
 app.use('/api', checkDBConnection);
 
-// ✅ Apply rate limiters (automatically skipped in development)
+// Apply rate limiters
 app.use('/api', generalLimiter);
 
-// Apply specific rate limiters to routes
+// Apply specific rate limiters
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 app.use('/api/auth/google', authLimiter);
@@ -139,14 +149,15 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/contact', contactRoutes);
 app.use('/api/gemini', geminiRoutes);
 
-// ✅ Health check endpoint (silent - no console log)
+// Health check endpoint
 app.get('/api/health', (req, res) => {
   const dbState = mongoose.connection.readyState;
+
   const states = {
     0: 'disconnected',
     1: 'connected',
     2: 'connecting',
-    3: 'disconnecting'
+    3: 'disconnecting',
   };
 
   res.json({
@@ -155,14 +166,15 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString(),
     uptime: Math.floor(process.uptime()),
     environment: isDevelopment ? 'development' : 'production',
-    rateLimits: isDevelopment 
-      ? { status: '✅ DISABLED - Development Mode' }
+
+    rateLimits: isDevelopment
+      ? { status: 'DISABLED - Development Mode' }
       : {
           general: '1000 requests per 15 minutes',
           authentication: '5 attempts per 15 minutes',
           writeOperations: '100 requests per 15 minutes',
-          contactForm: '3 submissions per hour'
-        }
+          contactForm: '3 submissions per hour',
+        },
   });
 });
 
@@ -172,20 +184,19 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-// ✅ Initialize database connection and admin user BEFORE starting server
+// Initialize database and admin user before starting server
 const startServer = async () => {
   try {
     // Connect to MongoDB first
     await connectDB();
-    
+
     // Create admin user after DB connection is ready
     await createAdminUser();
-    
+
     // Start the server
     app.listen(PORT, () => {
-      // ✅ CLEAN OUTPUT: Only show essential startup info
       console.log(`🚀 Server running on port ${PORT}`);
-      console.log(`🔗 Health check: http://localhost:${PORT}/api/health`);
+      console.log(`🔗 Health check: /api/health`);
     });
   } catch (error) {
     console.error('❌ Failed to start server:', error.message);
