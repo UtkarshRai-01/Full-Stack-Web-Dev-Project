@@ -5,7 +5,6 @@ The Nimbus Blogs backend is the server-side API for the application. It is hoste
 ## Technology and responsibilities
 
 The backend is responsible for:
-
 - Starting the HTTP API from `server.js`.
 - Connecting to MongoDB through `config/db.js`.
 - Handling authentication and user-related operations.
