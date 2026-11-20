@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { FaEnvelope, FaUser, FaCommentDots } from 'react-icons/fa';
+import api from '../services/api.js';
 import './Contact.css';
 
 const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    message: ''
+    message: '',
   });
 
   const [status, setStatus] = useState({
@@ -21,20 +22,25 @@ const Contact = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
-    
+
     // Clear error when user starts typing
     if (status.error) {
-      setStatus({ loading: false, success: false, error: null });
+      setStatus({
+        loading: false,
+        success: false,
+        error: null,
+      });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     // Basic validation
     if (!formData.name || !formData.email || !formData.message) {
       setStatus({
@@ -44,9 +50,10 @@ const Contact = () => {
       });
       return;
     }
-    
+
     // Email validation
     const emailRegex = /^\S+@\S+\.\S+$/;
+
     if (!emailRegex.test(formData.email)) {
       setStatus({
         loading: false,
@@ -56,23 +63,17 @@ const Contact = () => {
       return;
     }
 
-    setStatus({ loading: true, success: false, error: null });
+    setStatus({
+      loading: true,
+      success: false,
+      error: null,
+    });
 
     try {
-      const response = await fetch('http://localhost:5000/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(localStorage.getItem('token') && {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          }),
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await api.post('/contact', formData);
+      const data = response.data;
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
+      if (data.success) {
         setStatus({
           loading: false,
           success: true,
@@ -88,22 +89,35 @@ const Contact = () => {
 
         // Clear success message after 5 seconds
         setTimeout(() => {
-          setStatus({ loading: false, success: false, error: null });
+          setStatus({
+            loading: false,
+            success: false,
+            error: null,
+          });
         }, 5000);
       } else {
         throw new Error(data.message || 'Failed to send message');
       }
     } catch (error) {
       console.error('Contact form error:', error);
+
       setStatus({
         loading: false,
         success: false,
-        error: error.message || 'Failed to send message. Please try again.',
+        error:
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          'Failed to send message. Please try again.',
       });
 
       // Clear error message after 5 seconds
       setTimeout(() => {
-        setStatus({ loading: false, success: false, error: null });
+        setStatus({
+          loading: false,
+          success: false,
+          error: null,
+        });
       }, 5000);
     }
   };
@@ -112,11 +126,11 @@ const Contact = () => {
     <div className="contact-page">
       <div className="container">
         <h1 className="page-title">Contact Support</h1>
-        
+
         <div className="contact-content">
           <div className="contact-info">
             <h3>Get In Touch</h3>
-            
+
             <div className="contact-item">
               <FaEnvelope />
               <div>
@@ -190,15 +204,15 @@ const Contact = () => {
                 ✅ Message sent successfully! We'll get back to you soon.
               </p>
             )}
-            
+
             {status.error && (
               <p className="form-message-page error">
                 ❌ {status.error}
               </p>
             )}
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               className="btn btn-primary"
               disabled={status.loading}
             >

@@ -1,12 +1,40 @@
 import nodemailer from 'nodemailer';
 
+// Get the deployed frontend URL from environment variables
+const getFrontendUrl = () => {
+  const url = process.env.FRONTEND_URL;
+
+  if (!url) {
+    throw new Error('FRONTEND_URL is not configured.');
+  }
+
+  // Only allow HTTPS production URLs
+  const parsedUrl = new URL(url);
+
+  if (parsedUrl.protocol !== 'https:') {
+    throw new Error('FRONTEND_URL must use HTTPS.');
+  }
+
+  return parsedUrl.origin;
+};
+
+// Escape user-provided content before inserting into HTML
+const escapeHtml = (value) => {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
 // Create reusable transporter object using Gmail SMTP
 const createTransporter = () => {
   return nodemailer.createTransport({
     service: 'gmail',
     host: 'smtp.gmail.com',
     port: 587,
-    secure: false, // true for 465, false for other ports
+    secure: false,
     auth: {
       user: process.env.EMAIL_USER,
       pass: process.env.EMAIL_APP_PASSWORD,
@@ -15,15 +43,33 @@ const createTransporter = () => {
 };
 
 // Send contact form email to support
-export const sendContactEmail = async ({ name, email, message, userId = null }) => {
+export const sendContactEmail = async ({
+  name,
+  email,
+  message,
+  userId = null
+}) => {
   try {
     const transporter = createTransporter();
+
+    // Safely escape user-provided values
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeMessage = escapeHtml(message);
+    const safeUserId = escapeHtml(userId);
+
+    const receivedAt = new Date().toLocaleString('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      dateStyle: 'full',
+      timeStyle: 'long'
+    });
 
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: process.env.SUPPORT_EMAIL,
       replyTo: email,
       subject: `New Contact Form Submission from ${name}`,
+
       html: `
         <!DOCTYPE html>
         <html>
@@ -69,6 +115,7 @@ export const sendContactEmail = async ({ name, email, message, userId = null }) 
             .field-value {
               color: #1f2937;
               font-size: 15px;
+              overflow-wrap: anywhere;
             }
             .message-box {
               background: white;
@@ -105,59 +152,68 @@ export const sendContactEmail = async ({ name, email, message, userId = null }) 
         <body>
           <div class="header">
             <h1 class="logo">📧 New Message</h1>
-            <p style="margin: 5px 0 0 0; opacity: 0.9;">Nimbus Blogs Contact Form</p>
+            <p style="margin: 5px 0 0 0; opacity: 0.9;">
+              Nimbus Blogs Contact Form
+            </p>
           </div>
-          
+
           <div class="content">
             <p style="margin-top: 0; font-size: 15px; color: #4b5563;">
               You have received a new message from your website contact form:
             </p>
-            
+
             <div class="field">
               <div class="field-label">👤 Name</div>
-              <div class="field-value">${name}</div>
+              <div class="field-value">${safeName}</div>
             </div>
-            
+
             <div class="field">
               <div class="field-label">📧 Email Address</div>
               <div class="field-value">
-                <a href="mailto:${email}" style="color: #0ea5e9; text-decoration: none;">${email}</a>
+                <a href="mailto:${safeEmail}"
+                   style="color: #0ea5e9; text-decoration: none;">
+                  ${safeEmail}
+                </a>
               </div>
             </div>
-            
+
             ${userId ? `
-            <div class="field">
-              <div class="field-label">🆔 User ID</div>
-              <div class="field-value">
-                <span class="badge">${userId}</span>
+              <div class="field">
+                <div class="field-label">🆔 User ID</div>
+                <div class="field-value">
+                  <span class="badge">${safeUserId}</span>
+                </div>
               </div>
-            </div>
             ` : `
-            <div class="field">
-              <div class="field-label">🔓 User Status</div>
-              <div class="field-value">
-                <span style="color: #f59e0b; font-weight: 500;">Guest User (Not Logged In)</span>
+              <div class="field">
+                <div class="field-label">🔓 User Status</div>
+                <div class="field-value">
+                  <span style="color: #f59e0b; font-weight: 500;">
+                    Guest User (Not Logged In)
+                  </span>
+                </div>
               </div>
-            </div>
             `}
-            
+
             <div class="message-box">
               <div class="field-label">💬 Message</div>
-              <div class="field-value" style="margin-top: 12px; white-space: pre-wrap; line-height: 1.6;">${message}</div>
+              <div class="field-value"
+                   style="margin-top: 12px; white-space: pre-wrap; line-height: 1.6;">
+                ${safeMessage}
+              </div>
             </div>
-            
+
             <div class="footer">
-              <p style="margin: 0 0 8px 0;"><strong>Sent via Nimbus Blogs Contact Form</strong></p>
-              <p style="margin: 0;">Received on ${new Date().toLocaleString('en-IN', { 
-                timeZone: 'Asia/Kolkata',
-                dateStyle: 'full',
-                timeStyle: 'long'
-              })}</p>
+              <p style="margin: 0 0 8px 0;">
+                <strong>Sent via Nimbus Blogs Contact Form</strong>
+              </p>
+              <p style="margin: 0;">Received on ${escapeHtml(receivedAt)}</p>
             </div>
           </div>
         </body>
         </html>
       `,
+
       text: `
 New Contact Form Submission - Nimbus Blogs
 
@@ -170,15 +226,19 @@ ${message}
 
 ---
 Sent via Nimbus Blogs Contact Form
-Received on ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}
+Received on ${receivedAt}
       `.trim(),
     };
 
     const info = await transporter.sendMail(mailOptions);
-    
+
     console.log('✅ Contact email sent successfully:', info.messageId);
-    return { success: true, messageId: info.messageId };
-    
+
+    return {
+      success: true,
+      messageId: info.messageId
+    };
+
   } catch (error) {
     console.error('❌ Error sending contact email:', error);
     throw new Error('Failed to send contact email');
@@ -190,10 +250,14 @@ export const sendConfirmationEmail = async ({ name, email }) => {
   try {
     const transporter = createTransporter();
 
+    const safeName = escapeHtml(name);
+    const frontendUrl = getFrontendUrl();
+
     const mailOptions = {
       from: process.env.EMAIL_USER,
       to: email,
       subject: 'We received your message - Nimbus Blogs',
+
       html: `
         <!DOCTYPE html>
         <html>
@@ -237,35 +301,64 @@ export const sendConfirmationEmail = async ({ name, email }) => {
         <body>
           <div class="header">
             <h1 class="logo">✅ Message Received!</h1>
-            <p style="margin: 10px 0 0 0; opacity: 0.95; font-size: 16px;">Thank you for contacting us</p>
+            <p style="margin: 10px 0 0 0; opacity: 0.95; font-size: 16px;">
+              Thank you for contacting us
+            </p>
           </div>
-          
+
           <div class="content">
-            <p>Hi <strong>${name}</strong>,</p>
-            
-            <p>Thank you for reaching out to <strong>Nimbus Blogs</strong>! We've successfully received your message and our support team will review it shortly.</p>
-            
-            <p>We typically respond within <strong>24-48 hours</strong> during business days (Monday - Friday, 9AM - 6PM IST).</p>
-            
-            <p>If your query is urgent, feel free to reply directly to this email.</p>
-            
-            <a href="http://localhost:5173" class="button">Visit Nimbus Blogs</a>
-            
+            <p>Hi <strong>${safeName}</strong>,</p>
+
+            <p>
+              Thank you for reaching out to <strong>Nimbus Blogs</strong>!
+              We've successfully received your message and our support team
+              will review it shortly.
+            </p>
+
+            <p>
+              We typically respond within <strong>24-48 hours</strong>
+              during business days (Monday - Friday, 9AM - 6PM IST).
+            </p>
+
+            <p>
+              If your query is urgent, feel free to reply directly to this email.
+            </p>
+
+            <a href="${frontendUrl}" class="button">
+              Visit Nimbus Blogs
+            </a>
+
             <p style="margin-top: 40px; color: #6b7280; font-size: 14px;">
               Best regards,<br>
-              <strong style="color: #1f2937;">The Nimbus Blogs Team</strong>
+              <strong style="color: #1f2937;">
+                The Nimbus Blogs Team
+              </strong>
             </p>
           </div>
         </body>
         </html>
       `,
+
+      text: `
+Hi ${name},
+
+Thank you for reaching out to Nimbus Blogs!
+We've successfully received your message and our support team will review it shortly.
+
+We typically respond within 24-48 hours during business days (Monday - Friday, 9AM - 6PM IST).
+
+Visit Nimbus Blogs: ${frontendUrl}
+
+Best regards,
+The Nimbus Blogs Team
+      `.trim(),
     };
 
     await transporter.sendMail(mailOptions);
+
     console.log('✅ Confirmation email sent to user');
-    
+
   } catch (error) {
     console.error('❌ Error sending confirmation email:', error);
-    
   }
 };

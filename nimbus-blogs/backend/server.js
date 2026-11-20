@@ -11,6 +11,7 @@ import userRoutes from './routes/users.js';
 import bookmarkRoutes from './routes/bookmarks.js';
 import adminRoutes from './routes/admin.js';
 import contactRoutes from './routes/contact.js';
+import geminiRoutes from './routes/gemini.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { createAdminUser } from './utils/createAdmin.js';
 
@@ -136,6 +137,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/bookmarks', bookmarkRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/contact', contactRoutes);
+app.use('/api/gemini', geminiRoutes);
 
 // ✅ Health check endpoint (silent - no console log)
 app.get('/api/health', (req, res) => {

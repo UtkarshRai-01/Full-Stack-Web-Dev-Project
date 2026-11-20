@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { FaEnvelope, FaUser, FaCommentDots } from 'react-icons/fa';
+import api from '../../services/api.js';
 import './Contact.css';
 
 const Contact = () => {
@@ -18,19 +19,24 @@ const Contact = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
     }));
-    
+
     if (status.error) {
-      setStatus({ loading: false, success: false, error: null });
+      setStatus({
+        loading: false,
+        success: false,
+        error: null,
+      });
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
     if (!formData.name || !formData.email || !formData.message) {
       setStatus({
         loading: false,
@@ -39,8 +45,9 @@ const Contact = () => {
       });
       return;
     }
-    
+
     const emailRegex = /^\S+@\S+\.\S+$/;
+
     if (!emailRegex.test(formData.email)) {
       setStatus({
         loading: false,
@@ -50,23 +57,17 @@ const Contact = () => {
       return;
     }
 
-    setStatus({ loading: true, success: false, error: null });
+    setStatus({
+      loading: true,
+      success: false,
+      error: null,
+    });
 
     try {
-      const response = await fetch('http://localhost:5000/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(localStorage.getItem('token') && {
-            Authorization: `Bearer ${localStorage.getItem('token')}`,
-          }),
-        },
-        body: JSON.stringify(formData),
-      });
+      const response = await api.post('/contact', formData);
+      const data = response.data;
 
-      const data = await response.json();
-
-      if (response.ok && data.success) {
+      if (response.status >= 200 && response.status < 300 && data.success) {
         setStatus({
           loading: false,
           success: true,
@@ -80,26 +81,39 @@ const Contact = () => {
         });
 
         setTimeout(() => {
-          setStatus({ loading: false, success: false, error: null });
+          setStatus({
+            loading: false,
+            success: false,
+            error: null,
+          });
         }, 5000);
       } else {
         throw new Error(data.message || 'Failed to send message');
       }
     } catch (error) {
       console.error('Contact form error:', error);
+
       setStatus({
         loading: false,
         success: false,
-        error: error.message || 'Failed to send message. Please try again.',
+        error:
+          error.response?.data?.message ||
+          error.response?.data?.error ||
+          error.message ||
+          'Failed to send message. Please try again.',
       });
 
       setTimeout(() => {
-        setStatus({ loading: false, success: false, error: null });
+        setStatus({
+          loading: false,
+          success: false,
+          error: null,
+        });
       }, 5000);
     }
   };
 
-  // ✅ Inline styles for button
+  // Inline styles for button
   const buttonStyle = {
     width: '100%',
     padding: '16px',
@@ -118,7 +132,7 @@ const Contact = () => {
     opacity: status.loading ? 0.7 : 1,
   };
 
-  // ✅ Inline styles for spinner
+  // Inline styles for spinner
   const spinnerStyle = {
     display: 'inline-block',
     width: '16px',
@@ -132,7 +146,6 @@ const Contact = () => {
 
   return (
     <section id="contact" className="contact-section section">
-      {/* ✅ keyframes for spinner animation */}
       <style>{`
         @keyframes spin-animation {
           to {
@@ -140,7 +153,7 @@ const Contact = () => {
           }
         }
       `}</style>
-      
+
       <div className="container">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
@@ -149,6 +162,7 @@ const Contact = () => {
           transition={{ duration: 0.6 }}
         >
           <h2 className="section-title">Get in Touch</h2>
+
           <p className="section-subtitle">
             Have questions or feedback? We'd love to hear from you!
           </p>
@@ -156,6 +170,7 @@ const Contact = () => {
           <div className="contact-content">
             <div className="contact-info">
               <h3>Contact Information</h3>
+
               <div className="contact-item">
                 <FaEnvelope />
                 <div>
@@ -163,6 +178,7 @@ const Contact = () => {
                   <p>contact@nimbusblogs.com</p>
                 </div>
               </div>
+
               <div className="contact-item">
                 <FaUser />
                 <div>
@@ -170,6 +186,7 @@ const Contact = () => {
                   <p>Available Monday - Friday, 9AM - 6PM IST</p>
                 </div>
               </div>
+
               <div className="contact-item">
                 <FaCommentDots />
                 <div>
@@ -227,22 +244,22 @@ const Contact = () => {
                   ✅ Message sent successfully! We'll get back to you soon.
                 </p>
               )}
-              
+
               {status.error && (
                 <p className="form-message error">
                   ❌ {status.error}
                 </p>
               )}
 
-              {/* ✅ Button with inline styles */}
-              <button 
-                type="submit" 
+              <button
+                type="submit"
                 style={buttonStyle}
                 disabled={status.loading}
                 onMouseEnter={(e) => {
                   if (!status.loading) {
                     e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 8px 20px rgba(0, 113, 227, 0.4)';
+                    e.currentTarget.style.boxShadow =
+                      '0 8px 20px rgba(0, 113, 227, 0.4)';
                   }
                 }}
                 onMouseLeave={(e) => {
