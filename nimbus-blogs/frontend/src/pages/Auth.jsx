@@ -18,10 +18,9 @@ import './Auth.css';
 const GOOGLE_BTN_WIDTH = 280;
 
 /**
- * Google button in its own memoized component so typing in the form or
- * toggling Sign In / Sign Up doesn't re-render it. A placeholder that looks
- * like the real button is shown until Google's iframe has loaded, then the
- * two cross-fade, so there is no empty gap and no resizing.
+ * Google button in its own memoized component so typing in the form
+ * doesn't re-render it. Fixed width + fixed height means the iframe
+ * can't resize or push anything when it loads.
  */
 const GoogleButton = memo(function GoogleButton({ onSuccess, onError }) {
   const slotRef = useRef(null);
@@ -33,58 +32,37 @@ const GoogleButton = memo(function GoogleButton({ onSuccess, onError }) {
   const stableSuccess = useCallback((r) => handlers.current.onSuccess(r), []);
   const stableError = useCallback(() => handlers.current.onError(), []);
 
-  // Cross-fade to the real button once Google's iframe has loaded
+  // Fade in once Google's iframe has been inserted (first load only)
   useEffect(() => {
     const el = slotRef.current;
     if (!el) return;
     let revealTimer;
-    let settleTimer;
 
-    const observer = new MutationObserver(() => watchIframe());
+    const observer = new MutationObserver(() => reveal());
 
-    function watchIframe() {
-      const iframe = el.querySelector('iframe');
-      if (!iframe) return;
-      observer.disconnect();
-      // Reveal when the iframe finishes loading...
-      iframe.addEventListener(
-        'load',
-        () => {
-          revealTimer = setTimeout(() => setReady(true), 100);
-        },
-        { once: true }
-      );
-      // ...or after a short delay if the load event was already missed
-      settleTimer = setTimeout(() => setReady(true), 600);
+    function reveal() {
+      if (el.querySelector('iframe, div[role="button"]')) {
+        observer.disconnect();
+        revealTimer = setTimeout(() => setReady(true), 150);
+      }
     }
 
     observer.observe(el, { childList: true, subtree: true });
-    watchIframe();
+    reveal();
 
-    // Never stay on the placeholder if something goes wrong
+    // Never stay hidden if something goes wrong
     const fallback = setTimeout(() => setReady(true), 3000);
 
     return () => {
       observer.disconnect();
-      clearTimeout(revealTimer);
-      clearTimeout(settleTimer);
       clearTimeout(fallback);
+      clearTimeout(revealTimer);
     };
   }, []);
 
   return (
-    <div
-      className={`google-btn-slot ${ready ? 'is-ready' : ''}`}
-      ref={slotRef}
-      style={{ width: GOOGLE_BTN_WIDTH }}
-    >
-      {/* Looks like the real button; fades out when the real one is ready */}
-      <div className="google-btn-placeholder" aria-hidden="true">
-        <span className="google-btn-placeholder-icon">G</span>
-        <span className="google-btn-placeholder-text">Continue with Google</span>
-      </div>
-
-      <div className="google-btn-inner">
+    <div className="google-btn-slot" ref={slotRef}>
+      <div className={`google-btn-inner ${ready ? 'is-ready' : ''}`}>
         <GoogleLogin
           onSuccess={stableSuccess}
           onError={stableError}
