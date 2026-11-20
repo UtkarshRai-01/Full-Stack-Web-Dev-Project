@@ -166,12 +166,7 @@ Nimbus Blogs uses the following deployment infrastructure:
 
 MongoDB Atlas network access is restricted using the outbound IP ranges provided by Render.
 
-The following Render IP ranges are configured in the MongoDB Atlas IP Access List:
-
-```text
-74.220.48.0/24
-74.220.56.0/24
-```
+The Render IP ranges are configured in the MongoDB Atlas IP Access List
 
 Unrestricted IPv4 access (`0.0.0.0/0`) has been removed.
 
