@@ -2,6 +2,10 @@
 
 The Nimbus Blogs frontend is a React single-page application built with Vite. It provides the user interface for authentication, browsing and managing blog posts, profiles, bookmarks, following, administration, informational pages, and supporting features such as search, themes, sharing, reading progress, and the chatbot.
 
+## 🌐 Live Website
+
+[Visit Nimbus Blogs](https://nimbus-blogs.vercel.app/)
+
 ## Tech stack
 
 The supplied source imports or structure indicate:

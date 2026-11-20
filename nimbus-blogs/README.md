@@ -2,6 +2,10 @@
 
 Nimbus Blogs is a full-stack blogging application built with a React frontend, a Node.js/Express backend, and MongoDB Atlas. The frontend is deployed separately from the backend; the backend is hosted on Render and connects to MongoDB Atlas.
 
+## 🌐 Live Website
+
+[Visit Nimbus Blogs](https://nimbus-blogs.vercel.app/)
+
 ## Repository layout
 
 ```text
