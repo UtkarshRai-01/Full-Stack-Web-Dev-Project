@@ -4,6 +4,10 @@
 
 Nimbus Blogs is a modern full-stack blogging platform built to bring writers and readers together. It provides an interactive space to create, publish, discover, and manage blog posts, with features such as Google authentication, bookmarks, user profiles, AI-powered assistance, and administrative controls.
 
+## 🌐 Live Website
+
+[Visit Nimbus Blogs](https://nimbus-blogs.vercel.app/)
+
 ## About the Project
 
 Nimbus Blogs is designed to deliver a complete blogging experience through a responsive frontend and a RESTful backend.
