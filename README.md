@@ -118,7 +118,7 @@ Nimbus Blogs follows a frontend-backend architecture.
 ## Project Structure
 
 ```text
-Full-Stack-Project-main/
+Full-Stack-Project/
 ├── nimbus-blogs/
 │   ├── backend/
 │   │   ├── config/
