@@ -252,10 +252,3 @@ If using client-side React Router routes, configure the frontend host to serve t
 ### A page refresh returns 404
 
 Configure the frontend host's SPA rewrite/fallback so valid client-side routes serve `index.html`.
-
-## Before committing
-
-- Do not commit `.env`.
-- Keep `package-lock.json` in version control.
-- Run the project's lint/build scripts.
-- Test authentication, protected routes, post browsing, post creation/editing, bookmarks, profile, and responsive layouts.
