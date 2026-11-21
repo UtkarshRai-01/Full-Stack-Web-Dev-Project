@@ -9,7 +9,7 @@ Nimbus Blogs is a full-stack blogging application built with a React frontend, a
 ## Repository layout
 
 ```text
-Full-Stack-Project-main/
+Full-Stack-Project/
 ├── nimbus-blogs/
 │   ├── backend/
 │   │   ├── config/
