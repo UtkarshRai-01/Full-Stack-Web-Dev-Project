@@ -344,4 +344,4 @@ MongoDB Atlas uses its project IP access list to control which source IP address
 
 ## License
 
-Add the project's chosen license here before distributing or accepting external contributions.
+Refer to the repository's license information for applicable usage and distribution terms.
