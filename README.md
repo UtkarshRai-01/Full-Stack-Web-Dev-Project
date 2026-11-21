@@ -148,7 +148,8 @@ Full-Stack-Project/
 │   │
 │   ├── package-lock.json
 │   └── README.md
-│
+├── Docs
+│   └── Project Documentation.pdf
 └── .gitignore
 ```
 
