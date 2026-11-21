@@ -146,22 +146,22 @@ The exact behavior and permissions for each feature are implemented in the corre
 
 ## Technology and services
 
-Area                    Technology / Service
-----------------------  --------------------------------------------
-Frontend                React
-Frontend build tooling  Vite
-Frontend routing        React Router
-UI animation            Framer Motion
-Icons                   React Icons
-Page metadata           React Helmet Async
-Google sign-in UI       @react-oauth/google
-Backend                 Node.js and Express
-Database                MongoDB Atlas
-Database ODM            Confirm the installed package in backend/package.json
-Backend hosting         Render
-Frontend hosting        Confirm the deployed frontend provider in the deployment dashboard
-AI integration          Gemini service module
-Email                   Backend email service
+| Area | Technology / Service |
+|---|---|
+| Frontend | React |
+| Frontend build tooling | Vite |
+| Frontend routing | React Router |
+| UI animation | Framer Motion |
+| Icons | React Icons |
+| Page metadata | React Helmet Async |
+| Google sign-in UI | `@react-oauth/google` |
+| Backend | Node.js and Express |
+| Database | MongoDB Atlas |
+| Database ODM | Confirm the installed package in `backend/package.json` |
+| Backend hosting | Render |
+| Frontend hosting | Confirm the deployed frontend provider in the deployment dashboard |
+| AI integration | Gemini service module |
+| Email | Backend email service |
 
 ## Architecture overview
 
@@ -289,21 +289,21 @@ MongoDB Atlas uses its project IP access list to control which source IP address
 
 ## Useful source-code entry points
 
-Purpose                         Files to Inspect
-------------------------------  --------------------------------------------
-Frontend bootstrap and providers frontend/src/main.jsx, frontend/src/App.jsx
-Frontend API configuration      frontend/src/services/api.js
-Authentication state            frontend/src/context/AuthContext.jsx
-Authentication UI               frontend/src/pages/Auth.jsx
-Theme state                     frontend/src/context/ThemeContext.jsx
-Backend startup                  backend/server.js
-Database connection              backend/config/db.js
-Authentication middleware       backend/middleware/auth.js
-Admin authorization              backend/middleware/admin.js
-Error handling                   backend/middleware/errorHandler.js
-Data models                      backend/models/
-API route modules                backend/routes/
-Email integration                backend/services/emailService.js
+| Purpose | Files to Inspect |
+|---|---|
+| Frontend bootstrap and providers | `frontend/src/main.jsx`, `frontend/src/App.jsx` |
+| Frontend API configuration | `frontend/src/services/api.js` |
+| Authentication state | `frontend/src/context/AuthContext.jsx` |
+| Authentication UI | `frontend/src/pages/Auth.jsx` |
+| Theme state | `frontend/src/context/ThemeContext.jsx` |
+| Backend startup | `backend/server.js` |
+| Database connection | `backend/config/db.js` |
+| Authentication middleware | `backend/middleware/auth.js` |
+| Admin authorization | `backend/middleware/admin.js` |
+| Error handling | `backend/middleware/errorHandler.js` |
+| Data models | `backend/models/` |
+| API route modules | `backend/routes/` |
+| Email integration | `backend/services/emailService.js` |
 
 ## Troubleshooting
 
