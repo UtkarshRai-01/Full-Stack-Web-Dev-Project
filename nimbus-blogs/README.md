@@ -122,6 +122,8 @@ Full-Stack-Project/
 │   │   └── vite.config.js
 │   ├── package-lock.json
 │   └── README.md
+├── Docs
+│   └── Project Documentation.pdf
 └── .gitignore
 ```
 
