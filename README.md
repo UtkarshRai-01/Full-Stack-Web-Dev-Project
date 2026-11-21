@@ -237,6 +237,7 @@ Detailed technical documentation is available in the respective application dire
 
 - **[Frontend Documentation](./nimbus-blogs/frontend/README.md)** — Frontend architecture, dependencies, components, setup, and configuration.
 - **[Backend Documentation](./nimbus-blogs/backend/README.md)** — Backend architecture, API routes, authentication, database models, security, and deployment.
+- **[Detailed Project Documentation (PDF)](./Docs/Project Documentation.pdf)**
 
 ## Security Considerations
 
